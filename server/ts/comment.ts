@@ -6,10 +6,12 @@ import { db } from "./globals";
 export interface CommentDoc {
 	_id: number,
 	for: number,
+	parent?: number, // Id of the parent comment, for threads
 	/** The type of content this comment is for. Currently still level, but might expand to packs if needed. */
 	forType: 'level',
 	author: number,
 	time: number,
+	editTime?: number,
 	content: string
 }
 
@@ -21,7 +23,9 @@ export const getCommentInfo = async (doc: CommentDoc): Promise<CommentInfo> => {
 		id: doc._id,
 		author: await getProfileInfo(authorDoc),
 		time: doc.time,
-		content: doc.content
+		editTime: doc.editTime,
+		content: doc.content,
+		parent: doc.parent
 	};
 };
 
