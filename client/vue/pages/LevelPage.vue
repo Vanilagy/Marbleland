@@ -254,6 +254,25 @@ const resolveCommentLinks = (commentInfos: CommentInfo[]) => {
 		value.children?.reverse();
 	}
 	commentInfoViews.reverse();
+
+	const flattenComment = (comment: CommentInfoView): CommentInfoView[] => {
+		const comments = [comment];
+		if (comment.children) {
+			for (const child of comment.children) {
+				const childComments = flattenComment(child);
+				for (const ch of childComments)
+					comments.push(ch);
+			}
+		}
+		comment.children = [];
+		return comments.sort((a, b) => b.time - a.time);
+	}
+
+	// Flatten children beyond level 1 hierarchy
+	for (const comment of commentInfoViews) {
+		comment.children = flattenComment(comment).filter(c => c !== comment);
+	}
+
 	return commentInfoViews;
 }
 

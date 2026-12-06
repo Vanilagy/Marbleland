@@ -24,7 +24,7 @@
 		</template>
 	</div>
 	<div v-if="props.commentInfo.children && props.commentInfo.children.length > 0" class="comment-thread">
-		<comment-element v-for="childComment in props.commentInfo.children" :key="childComment.id" :commentInfo="childComment" @change="(comments) => emit('change', comments)" />
+		<comment-element v-for="childComment in props.commentInfo.children" :key="childComment.id" :commentInfo="childComment" :parentCommentInfo="props.commentInfo.children.find(c => c.id === childComment.parent)" @change="(comments) => emit('change', comments)" />
 	</div>
 </template>
 
@@ -39,6 +39,7 @@ import { COMMENT_MAX_LENGTH } from '../../../shared/constants';
 
 const props = defineProps<{
 	commentInfo?: CommentInfoView
+	parentCommentInfo?: CommentInfoView
 }>();
 
 const emit = defineEmits<{
@@ -53,6 +54,11 @@ const sentDate = computed(() => {
 	let hours = ('00' + date.getHours()).slice(-2);
 	let minutes = ('00' + date.getMinutes()).slice(-2);
 	let format = `on ${Util.formatDate(date)} at ${hours}:${minutes}`;
+
+		if (props.parentCommentInfo?.parent) {
+		// Since this is more than level 1 hierarchy comment, show "replying to text"
+		format = `\n Replied to ${props.parentCommentInfo.author.username} ` + format;
+	}
 
 	if (props.commentInfo.editTime) {
 		let date = new Date(props.commentInfo.editTime);
