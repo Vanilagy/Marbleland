@@ -19,6 +19,7 @@ import { sendMissionZip } from '../zip';
 import { MBPakFile } from '../mbcrypt/mbcrypt';
 import { rateLimitRequest, HOUR, MINUTE } from '../rate_limiter';
 import { COMMENT_MAX_LENGTH, LEVEL_REMARKS_MAX_LENGTH, PACK_DESCRIPTION_MAX_LENGTH, PACK_NAME_MAX_LENGTH } from '../../../shared/constants';
+import { gameConfig } from '../game_config';
 
 const MAX_UPLOAD_SIZE = 100 * 1024 ** 2;
 
@@ -777,8 +778,8 @@ export const initLevelApi = () => {
 		let mission = Mission.fromDoc(doc);
 
 		let leaderboardId = req.params.leaderboardId;
-		let lbQueryInfo = config.leaderboardSources.filter(x => x.datablockCompatibilities.includes(mission.datablockCompatibility) && ((mission.hasCustomCode && x.customCodeAllowed) || !mission.hasCustomCode));
-		let query = lbQueryInfo.find(x => x.id === leaderboardId);
+		let gameInfo = gameConfig.filter(x => x.leaderboardQueryUrl && x.canPlayMission(mission));
+		let query = gameInfo.find(x => x.id === leaderboardId);
 		if (query === undefined) {
 			res.status(400).send("400\nLevel does not contain the specified leaderboard.");
 			return null;
@@ -787,7 +788,7 @@ export const initLevelApi = () => {
 		let json: any;
 
 		try {
-			json = await fetch(query.queryUrl.replace('{id}', levelId.toString())).then(x => x.json());
+			json = await fetch(query.leaderboardQueryUrl.replace('{id}', levelId.toString())).then(x => x.json());
 		} catch (e) {
 			res.status(502).send("502\nLeaderboard endpoint response failed.");
 			return null;

@@ -171,7 +171,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, onUnmounted, ref, useTemplateRef, watch, type WatchHandle } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { CommentInfo, ExtendedLevelInfo, LevelContentInfo, ReducedLeaderboardDefinition, LeaderboardScore, Modification, PackInfo, ProfileInfo } from '../../../shared/types';
+import { CommentInfo, ExtendedLevelInfo, LevelContentInfo, LeaderboardScore, Modification, PackInfo, ProfileInfo } from '../../../shared/types';
 import DownloadButton from '../components/DownloadButton.vue';
 import PlayButton from '../components/PlayButton.vue';
 import ProfileBanner from '../components/ProfileBanner.vue';
@@ -227,7 +227,7 @@ let codeJar: CodeJar = null;
 const missionInfoCodeProblems = ref('');
 let hasDownloaded = false;
 const acknowledgedDeletionConsequences = ref(false);
-const currentLBs = ref<ReducedLeaderboardDefinition>(null);
+const currentLBs = ref<{id: string, name:string}>(null);
 const currentLeaderboardScores = ref<LeaderboardScore[]>([]);
 let lbUpdateToken = 0;
 const lbStatusMessage = ref('');
@@ -625,7 +625,7 @@ const incrementDownloads = () => {
 const toggleLBs = () => {
 	showLBs.value = !showLBs.value;
 };
-const setLeaderboards = async (lb: ReducedLeaderboardDefinition) => {
+const setLeaderboards = async (lb: {id: string, name: string}) => {
 	currentLBs.value = lb;
 	currentLeaderboardScores.value = [];
 	lbStatusMessage.value = 'Fetching scores...';
