@@ -83,8 +83,8 @@ export interface VersionMetadata {
 
 /** Contains voter info for display in a modal. */
 export interface CuratorVoteInfo {
-    profile: ProfileInfo,
-    vote: boolean
+	profile: ProfileInfo,
+	vote: boolean
 }
 
 /** Contains metadata about a level, as well as additional data to display on the Level page. */
@@ -173,6 +173,7 @@ export interface CommentInfo {
 	id: number,
 	author: ProfileInfo,
 	time: number,
+	editTime?: number,
 	content: string
 }
 

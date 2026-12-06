@@ -10,6 +10,7 @@ export interface CommentDoc {
 	forType: 'level',
 	author: number,
 	time: number,
+	editTime?: number,
 	content: string
 }
 
@@ -21,6 +22,7 @@ export const getCommentInfo = async (doc: CommentDoc): Promise<CommentInfo> => {
 		id: doc._id,
 		author: await getProfileInfo(authorDoc),
 		time: doc.time,
+		editTime: doc.editTime,
 		content: doc.content
 	};
 };
