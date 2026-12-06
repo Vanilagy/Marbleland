@@ -171,11 +171,14 @@ export interface ExtendedPackInfo {
 /** Describes a comment. */
 export interface CommentInfo {
 	id: number,
+	parent?: number,
 	author: ProfileInfo,
 	time: number,
 	editTime?: number,
 	content: string
 }
+
+export type CommentInfoView = CommentInfo & { children?: CommentInfo[] }
 
 /** Describes the data displayed on the Home page. */
 export interface HomeInfo {

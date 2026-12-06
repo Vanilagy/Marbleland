@@ -108,7 +108,7 @@
 			<button-with-icon icon="/assets/svg/comment_black_24dp.svg" class="commentButton" :class="{ disabled: !canComment || sendingComment }" @click="comment">Comment</button-with-icon>
 		</template>
 		<div>
-			<comment-element v-for="comment of levelInfo.comments" :key="comment.id" :commentInfo="comment" @delete="deleteComment(comment.id)" @edit="(json) => levelInfo.comments = json"></comment-element>
+			<comment-element v-for="comment of comments" :key="comment.id" :commentInfo="comment" @change="(json) => comments = resolveCommentLinks(json)"></comment-element>
 		</div>
 		<Modal ref="deleteConfirmationModal">
 			<h2 class="deleteModalHeading">CAUTION: You're about to delete "{{ levelInfo.name }}"</h2>
@@ -171,7 +171,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, onUnmounted, ref, useTemplateRef, watch, type WatchHandle } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { CommentInfo, ExtendedLevelInfo, LevelContentInfo, ReducedLeaderboardDefinition, LeaderboardScore, Modification, PackInfo, ProfileInfo } from '../../../shared/types';
+import { CommentInfo, ExtendedLevelInfo, LevelContentInfo, ReducedLeaderboardDefinition, LeaderboardScore, Modification, PackInfo, ProfileInfo, CommentInfoView } from '../../../shared/types';
 import DownloadButton from '../components/DownloadButton.vue';
 import PlayButton from '../components/PlayButton.vue';
 import ProfileBanner from '../components/ProfileBanner.vue';
@@ -208,6 +208,7 @@ const deleteConfirmationModal = useTemplateRef<InstanceType<typeof Modal>>('dele
 const curatorDetailsModal = useTemplateRef<InstanceType<typeof Modal>>('curatorDetailsModal');
 
 const levelInfo = ref<ExtendedLevelInfo>(null);
+const comments = ref<CommentInfoView[]>(null);
 const editing = ref(false);
 const showLBs = ref(false);
 const submittingEdit = ref(false);
@@ -233,9 +234,33 @@ let lbUpdateToken = 0;
 const lbStatusMessage = ref('');
 let stopWatchingPackLevels: WatchHandle = null;
 
+const resolveCommentLinks = (commentInfos: CommentInfo[]) => {
+	const commentInfoViews = [] as CommentInfoView[];
+	const commentMap = new Map<number, CommentInfoView>();
+	for (const comment of commentInfos.toReversed()) {
+		const view: CommentInfoView = {
+			...comment,
+			children: []
+		}
+		if (comment.parent && commentMap.has(comment.parent)) {
+			commentMap.get(comment.parent).children.push(view);
+		}
+		commentMap.set(view.id, view);
+		if (!view.parent)
+			commentInfoViews.push(view);
+	}
+	// Reverse all the children
+	for (const [key, value] of commentMap) {
+		value.children?.reverse();
+	}
+	commentInfoViews.reverse();
+	return commentInfoViews;
+}
+
 onMounted(async () => {
 	if (store.state.levelPreload) {
 		levelInfo.value = store.state.levelPreload;
+		comments.value = resolveCommentLinks(levelInfo.value.comments);
 		store.state.levelPreload = null;
 	} else {
 		// Load all the level info
@@ -249,6 +274,7 @@ onMounted(async () => {
 
 		let json = await response.json() as ExtendedLevelInfo;
 		levelInfo.value = json;
+		comments.value = resolveCommentLinks(levelInfo.value.comments);
 	}
 	if (store.state.leaderboardsPreload) {
 		currentLeaderboardScores.value = store.state.leaderboardsPreload;
@@ -305,6 +331,7 @@ onServerPrefetch(async () => {
 
 	let mission = Mission.fromDoc(doc);
 	levelInfo.value = await mission.createExtendedLevelInfo(store.state.loggedInAccount?.id);
+	comments.value = resolveCommentLinks(levelInfo.value.comments);
 
 	store.state.levelPreload = levelInfo.value;
 });
@@ -441,6 +468,7 @@ const submitChanges = async () => {
 		editedMissionInfo = null;
 		editing.value = false;
 		levelInfo.value = json; // Update level info
+		comments.value = resolveCommentLinks(levelInfo.value.comments);
 		hasDownloaded = false; // Allow the download count to increase again
 
 		// Show a small animation
@@ -537,19 +565,9 @@ const comment = async () => {
 
 	// Reload all of the comments
 	levelInfo.value.comments = json;
+	comments.value = resolveCommentLinks(levelInfo.value.comments);
 	commentInput.value = '';
 	sendingComment.value = false;
-};
-const deleteComment = async (commentId: number) => {
-	if (!confirm("Are you sure you want to delete this comment?")) return;
-
-	let response = await fetch(`/api/comment/${commentId}/delete`, {
-		method: 'DELETE'
-	});
-	let json = await response.json();
-
-	// Reload all of the comments
-	levelInfo.value.comments = json;
 };
 /** Generates the code that represents the MissionInfo object. */
 const setMissionInfoCode = () => {
@@ -672,7 +690,8 @@ const submitVote = async (voteType: boolean) => {
 	let newVal = getScoreVal(newVote);
 	let diff = newVal - oldVal;
 
-	levelInfo.value = {...levelInfo.value,yourVote: newVote, curationScore: (levelInfo.value.curationScore || 0) + diff };
+	levelInfo.value = { ...levelInfo.value, yourVote: newVote, curationScore: (levelInfo.value.curationScore || 0) + diff };
+	comments.value = resolveCommentLinks(levelInfo.value.comments);
 	setStoredVote(newVote);
 
 	try {
@@ -691,6 +710,7 @@ const submitVote = async (voteType: boolean) => {
 	} catch (e) {
 		// Revert to old state
 		levelInfo.value = { ...levelInfo.value, yourVote: oldVote, curationScore: (levelInfo.value.curationScore || 0) - diff };
+		comments.value = resolveCommentLinks(levelInfo.value.comments);
 		setStoredVote(oldVote);
 	}
 };

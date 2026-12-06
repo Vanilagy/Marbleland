@@ -275,6 +275,16 @@ The extended information for the given level in the form of [ExtendedLevelInfo](
 
 ## Comment
 
+### `POST` /api/comment/{comment-id}
+**Requires [authentication](#authentication).** Posts a reply to a previously written comment. Returns the full list of comments (after submission) for the level this comment belongs to in the form of an array of [CommentInfo](#commentinfo).
+
+**Request body (`Content-Type: application/json`):**
+```typescript
+{
+	content: string // The content of the comment
+}
+```
+
 ### `PATCH` /api/comment/{comment-id}
 **Requires [authentication](#authentication).** Edits a previously written comment. Returns the full list of comments (after submission) for the level this comment belongs to in the form of an array of [CommentInfo](#commentinfo).
 
