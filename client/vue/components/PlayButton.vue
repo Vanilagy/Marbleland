@@ -11,12 +11,11 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import ButtonWithIcon from './ButtonWithIcon.vue';
-import { GameDefinition } from '../../../shared/types';
 import customProtocolCheck from 'custom-protocol-check';
 
 const props = defineProps<{
 	id?: number,
-	playInfo?: GameDefinition[]
+	playInfo?: {id: string, name: string, playUrl: string}[]
 }>();
 
 const expanded = ref(false);

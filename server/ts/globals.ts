@@ -4,7 +4,6 @@ import * as fs from 'node:fs';
 import * as crypto from 'node:crypto';
 import Datastore from '@seald-io/nedb';
 import { Config } from "./config";
-import { GameDefinition, LeaderboardDefinition } from "../../shared/types";
 import { SERVER_DIR } from './paths';
 import type { MissionDoc } from './mission';
 import type { AccountDoc, PendingRegistrationDoc } from './account';
@@ -22,8 +21,6 @@ export let config: {
 	backupRepositoryRemote: string,
 	backupPeriod: number,
 	backupPushSizeLimit: number,
-	games: GameDefinition[],
-	leaderboardSources: LeaderboardDefinition[],
 	brevoApiKey: string | null,
 	brevoSenderEmail: string | null,
 	brevoSenderName: string | null,

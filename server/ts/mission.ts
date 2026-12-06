@@ -12,6 +12,7 @@ import { getPackInfo, PackDoc } from './pack'
 import { getCommentInfosForLevel } from './comment';
 import { MUTABLE_MISSION_INFO_FIELDS } from '../../shared/constants';
 import { guessGameType, guessModification } from '../../shared/classification';
+import { gameConfig } from './game_config';
 
 export const IGNORE_MATERIALS = ['NULL', 'ORIGIN', 'TRIGGER', 'FORCEFIELD'];
 export const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.bmp', '.dds'];
@@ -623,14 +624,15 @@ export class Mission {
 
 		let lovedByYou = this.lovedBy.includes(requesterId);
 
-		let playInfo = config.games.filter(x => x.datablockCompatibilities.includes(this.datablockCompatibility) && ((this.hasCustomCode && x.customCodeAllowed) || !this.hasCustomCode)).map(game => ({
-			...game,
+		let playInfo = gameConfig.filter(x => x.playUrl && x.canPlayMission(this)).map(game => ({
+			id: game.id,
+			name: game.name,
 			playUrl: game.playUrl.replace('{id}', this.id.toString()),
 		}));
 
-		let lbQueryInfo = config.leaderboardSources.filter(x => x.datablockCompatibilities.includes(this.datablockCompatibility) && ((this.hasCustomCode && x.customCodeAllowed) || !this.hasCustomCode)).map(query => ({
+		let lbQueryInfo = gameConfig.filter(x => x.leaderboardQueryUrl && x.canPlayMission(this)).map(query => ({
 			id: query.id,
-			name: query.name
+			name: query.leaderboardTitle ?? query.name
 		}));
 
 		let curatorVoteDetails: CuratorVoteInfo[] = [];

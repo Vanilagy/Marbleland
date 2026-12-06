@@ -2,7 +2,6 @@ import { ImageMagick, MagickFormat } from '@imagemagick/magick-wasm';
 import * as fs from 'node:fs';
 import * as path from 'path';
 import { DirectoryStructure } from './globals';
-import { DataDefinitionBase } from '../../shared/types';
 import { Mission } from './mission';
 
 // Images beyond 8K in either dimension aren't legitimate for us, and decoding them could exhaust memory
@@ -17,7 +16,7 @@ export class Util {
 			let c = str[i];
 
 			if (inString) {
-				if (c === strLiteralToken && str[i-1] !== '\\') inString = false;
+				if (c === strLiteralToken && str[i - 1] !== '\\') inString = false;
 				continue;
 			}
 
@@ -36,7 +35,7 @@ export class Util {
 
 			if (inString) {
 				if (i === index) return true;
-				if (c === strLiteralToken && str[i-1] !== '\\') inString = false;
+				if (c === strLiteralToken && str[i - 1] !== '\\') inString = false;
 				continue;
 			}
 
@@ -55,7 +54,7 @@ export class Util {
 			let c = str[i];
 
 			if (inString) {
-				if (c === strLiteralToken && str[i-1] !== '\\') inString = false;
+				if (c === strLiteralToken && str[i - 1] !== '\\') inString = false;
 				continue;
 			}
 
@@ -117,7 +116,7 @@ export class Util {
 					parts.shift();
 					parts[0] = path.sep + parts[0];
 				}
-				
+
 				let currFiles: string[];
 				let currPath = '';
 
@@ -142,7 +141,7 @@ export class Util {
 				resolve({ files: currFiles ?? [], directoryPath: currPath });
 				return;
 			}
-			
+
 			let files = await fs.promises.readdir(directoryPath);
 			resolve({ files, directoryPath });
 		});
@@ -263,7 +262,7 @@ export class Util {
 			let found = files.find(x => x.toLowerCase() === lowerCase);
 			if (found) return path.join(directoryPath, found);
 		}
-		
+
 		return null;
 	}
 

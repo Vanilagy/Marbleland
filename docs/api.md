@@ -584,15 +584,19 @@ Returns the necessary data for the Home page in the form of [HomeInfo](#homeinfo
 
 # Defining playable games and leaderboard sources
 Marbleland supports the ability to launch the game directly into the level of your choice by the use of the Play button. It also provides a view of the leaderboards available for the level.
-They are defined in the `server/data/config.json` file having the structure.
+They are defined in the `server/ts/game_config.ts` file, each entry having the following structure:
 ```typescript
 {
-	games: GameDefinition[],
-	leaderboardSources: LeaderboardDefinition[]
+	id: string,
+	name: string,
+	playUrl?: string,
+	leaderboardTitle?: string,
+	leaderboardQueryUrl?: string,
+	canPlayMission: (mission: Mission) => boolean
 }
 ```
 
-The `queryUrl` of the leaderboard definition contains the endpoint of the leaderboards which should be queried by the server to fetch the scores.
+The `leaderboardQueryUrl` of the leaderboard definition contains the endpoint of the leaderboards which should be queried by the server to fetch the scores.
 The response of the server should be in the format of:
 ```typescript
 {
@@ -606,23 +610,34 @@ The response of the server should be in the format of:
 ```
 
 Example configuration values:
-```json
-    "games": [
-        {
-            "id": "webport",
-            "name": "Webport",
-            "playUrl": "https://marbleblast.vaniverse.io/?play={id}",
-            "datablockCompatibility": "mbw"
+```typescript
+[
+	{
+        id: "marbleblast",
+        name: "marbleblast.com",
+        leaderboardQueryUrl: "https://marbleblast.com/pq/leader/api/Score/GetMarblelandScoresApi.php?missionId={id}",
+        canPlayMission: (mission) => {
+            return (mission.gameType === GameType.SinglePlayer); // Show leaderboards only for SP levels
         }
-    ],
-    "leaderboardSources": [
-        {
-            "id": "marbleblast",
-            "name": "marbleblast.com",
-            "queryUrl": "https://marbleblast.com/pq/leader/api/Score/GetMarblelandScoresApi.php?missionId={id}",
-            "datablockCompatibility": "pq"
+    },
+    {
+        id: "webport",
+        name: "MBW",
+        playUrl: "http://marbleblast.vaniverse.io/?play={id}",
+        leaderboardQueryUrl: "http://marbleland.vaniverse.io/api/marbleland_scores?id={id}",
+        canPlayMission: (mission) => {
+            if (!["mbg", "mbw"].includes(mission.datablockCompatibility))
+                return false;
+            if (!["gold", "platinum", "ultra"].includes(mission.modification))
+                return false;
+            if (mission.info.gamemode && mission.info.gamemode !== "null" && mission.info.gamemode !== "")
+                return false;
+            if (mission.gameType === GameType.Multiplayer)
+                return false;
+            return true;
         }
-    ]
+    }
+]
 ```
 
 # Data types
@@ -690,8 +705,8 @@ LevelInfo & {
 	hasPrevImage: boolean,
 	missionInfo: Record<string, string>, // All the properties of the .mis file's MissionInfo element
 	dependencies: string[], // The list of files (assets) the given level depends on
-	playInfo: GameDefinition[], // Contains the definitions of the games the level can be played on
-	leaderboardInfo: ReducedLeaderboardDefinition[], // Contains the definitions of the leaderboards available for the level
+	playInfo: { id: string, name: string, playUrl: string }[], // Contains the definitions of the games the level can be played on
+	leaderboardInfo: { id: string, name: string }[], // Contains the definitions of the leaderboards available for the level
 	// Visible to curators only:
 	curatorVotes: CuratorVoteInfo[], // All the votes cast by curators
 	yourVote: boolean, // Your curator vote; true for upvote, false for downvote
@@ -716,37 +731,7 @@ Contains a curator vote (up or down) by a profile
     profile: ProfileInfo,
     vote: boolean
 }
-```
-
-### GameDefinition
-Contains the definition of a game the level can be played on
-```typescript
-{
-	id: string,
-	name: string,
-	datablockCompatibilities: ['mbg' | 'mbw' | 'mbu' | 'pq'][], // The list of datablock compatibilities this game can play
-	playUrl: string, // The direct link to play the level in the defined game
-	customCodeAllowed: boolean, // Whether this game allows playing levels that utilise custom code.
-}
-```
-
-### LeaderboardDefinition
-Contains the definition of a leaderboard source for levels.
-```typescript
-{
-	id: string,
-	name: string,
-	datablockCompatibility: ['mbg' | 'mbw' | 'mbu' | 'pq'][], // The list of datablock compatibilities this game can play
-	queryUrl: string, // The leaderboard endpoint that can be used to query the leaderboard for the level
-	customCodeAllowed: boolean, // Whether this game allows playing levels that utilise custom code.
-}
-```
-
-### ReducedLeaderboardDefinition
-Describes an available leaderboard for the frontend. Reduced in order not to leak the query URL, which is only known by the server.
-```typescript
-Pick<LeaderboardDefinition, 'id' | 'name'>
-```
+```1
 
 ### PackInfo
 Contains metadata about a pack.

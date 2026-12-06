@@ -12,17 +12,6 @@ export enum Modification {
 	PlatinumQuest = "platinumquest"
 }
 
-export type DataDefinitionBase = {
-	id: string,
-	name: string,
-	datablockCompatibilities: Mission['datablockCompatibility'][],
-	customCodeAllowed: boolean
-};
-
-export type GameDefinition = DataDefinitionBase & { playUrl: string };
-export type LeaderboardDefinition = DataDefinitionBase & { queryUrl: string };
-export type ReducedLeaderboardDefinition = Pick<LeaderboardDefinition, 'id' | 'name'>;
-
 export interface LeaderboardScore {
 	username: string,
 	score: number,
@@ -83,8 +72,8 @@ export interface VersionMetadata {
 
 /** Contains voter info for display in a modal. */
 export interface CuratorVoteInfo {
-    profile: ProfileInfo,
-    vote: boolean
+	profile: ProfileInfo,
+	vote: boolean
 }
 
 /** Contains metadata about a level, as well as additional data to display on the Level page. */
@@ -98,8 +87,8 @@ export interface ExtendedLevelInfo extends LevelInfo {
 	hasPrevImage: boolean,
 	missionInfo: Record<string, string>,
 	dependencies: string[],
-	playInfo: GameDefinition[],
-	leaderboardInfo: ReducedLeaderboardDefinition[],
+	playInfo: { id: string, name: string, playUrl: string }[],
+	leaderboardInfo: { id: string, name: string }[],
 	curatorVotes: CuratorVoteInfo[],
 	yourVote: boolean,
 	/** The content of every superseded version of this level, ordered from oldest to newest. previousVersions[n] contains the content of version n+1 of the level (versions are 1-indexed). The content of the current version is given by the level info itself. Empty for levels that have never been updated. */
